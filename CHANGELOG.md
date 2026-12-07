@@ -3,6 +3,18 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/).
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Section 6: a `System-sleep hooks` subsection lists the hooks under
+  `/usr/lib/systemd/system-sleep` and `/etc/systemd/system-sleep` that no
+  package owns. Package hooks (`hdparm`, `nvidia`, `sysstat.sleep`) are
+  excluded.
+- `--verify`: a matching `System-sleep hooks` category reports a hook as
+  `MISSING` when the file is gone and `BROKEN` when it lost its execute bit.
+  `systemd-sleep` silently skips a non-executable hook and the suspend still
+  succeeds, so nothing else would notice.
+
 ## [1.4.0] - 2026-11-20
 
 ### Added

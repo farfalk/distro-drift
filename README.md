@@ -131,7 +131,7 @@ The other modes ignore `--json` and keep their text output.
 | 3 | Modified package files | Which shipped files you edited |
 | 4 | Files not owned by any package | What no upgrade will preserve for you |
 | 5 | Kernel, modules, boot | Kernel command line, modprobe.d, sysctl, udev, DKMS |
-| 6 | systemd services | Non-package units, masked units, drop-in overrides |
+| 6 | systemd services | Non-package units, masked units, drop-in overrides, system-sleep hooks |
 | 7 | Autostart and scheduling | cron, user crontabs, desktop autostart, profile.d |
 | 8 | Graphics | Xorg config, including which files are modified vs hand-added |
 | 9 | Software outside apt | Flatpak, Snap, AppImage, pipx, cargo, npm globals |

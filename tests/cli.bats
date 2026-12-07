@@ -259,6 +259,26 @@ setup_fake_snapshots() {
     [ "$status" -eq 2 ]
 }
 
+# --verify reads the report by subsection label. A one-sided rename makes it
+# silently check nothing, which has no other symptom — so pin the two lists
+# together here, where it costs nothing.
+
+@test "every subsection --verify parses has a matching report label" {
+    local lbl missing=""
+    while IFS= read -r lbl; do
+        # vs_sub "$sub" is driven by a loop over a literal list; skip it here.
+        case "$lbl" in '$'*) continue ;; esac
+        # -x, not -F alone: "sub \"X\"" is a substring of "vs_sub \"X\"".
+        grep -qxF "sub \"$lbl\"" "$DD" || missing="$missing
+  $lbl"
+    done < <(grep -oE 'vs_sub "[^"]+"' "$DD" | sed 's/^vs_sub "//; s/"$//')
+
+    if [ -n "$missing" ]; then
+        echo "verify parses labels the report never emits:$missing"
+        return 1
+    fi
+}
+
 # ── --json tests ────────────────────────────────────────────────────────
 # JSON output is validated with python3 -m json.tool (no jq dependency).
 # Every test skips cleanly when python3 is absent.

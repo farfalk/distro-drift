@@ -134,10 +134,15 @@ throwaway Ubuntu runner.
 against the live system. It does **not** re-run any report sections — it
 reads the snapshot text and checks live state with `systemctl`, `test -f`,
 and `grep`. Parsing depends on the snapshot output format (subsection
-labels like `--- Enabled units not owned by any package ---`, the
-`unit  ->  path` pattern, the `[path]` block format, the `%5sd  %s` line
-format). If you change any of these output strings, update the parsers in
-`verify_snapshot()` too.
+labels like `--- Enabled units not owned by any package ---` and
+`--- System-sleep hooks ---`, the `unit  ->  path` pattern, the `[path]`
+block format, the `%5sd  %s` line format). If you change any of these output
+strings, update the parsers in `verify_snapshot()` too.
+
+The system-sleep subsection records a bare path with no mode, so `--diff`
+cannot see a hook that lost its execute bit — only `--verify` can. Adding the
+mode means a new line format with its own parser; that is the change to make
+if `--diff` coverage is ever needed.
 
 ## Definition of done
 

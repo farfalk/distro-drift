@@ -28,7 +28,7 @@
 set -o pipefail
 export LC_ALL=C
 
-VERSION="1.4.0"
+VERSION="1.5.0"
 SNAPDIR="${DISTRO_DRIFT_SNAPDIR:-/var/lib/distro-drift}"
 SECTIONS_ALL="1 2 3 4 5 6 7 8 9"
 SECTIONS="$SECTIONS_ALL"
@@ -748,6 +748,10 @@ sub "Overrides and drop-ins under /etc/systemd"
 while IFS= read -r x; do
     printf '\n[%s]\n' "$x"; grep -vE '^\s*(#|$)' "$x" | sed 's/^/    /'
 done < <(unowned /etc/systemd)
+# hdparm and nvidia ship their hooks under /lib/systemd/...; norm() maps that
+# onto /usr/lib, which is the only reason they do not show up as unowned here.
+sub "System-sleep hooks"
+unowned /usr/lib/systemd/system-sleep /etc/systemd/system-sleep 2>/dev/null | sed 's/^/  /' || none
 sub "User units"
 for h in /home/*; do [ -d "$h/.config/systemd/user" ] || continue
     echo "  $(basename "$h"):"; find "$h/.config/systemd/user" \( -type f -o -type l \) 2>/dev/null | sed 's/^/    /'; done
@@ -954,6 +958,26 @@ verify_snapshot() {
             vs_check MISSING "$path"
         fi
     done < <(vs_sub "Overrides and drop-ins under /etc/systemd" | sed -n 's/^\[\(.*\)\]$/\1/p')
+    echo
+
+    # --- System-sleep hooks ---
+    # systemd-sleep skips a hook without an execute bit and the suspend still
+    # succeeds, so a lost chmod is silent everywhere else. Running as root,
+    # -x is true when any of the three execute bits is set — the same test
+    # systemd applies before running a hook.
+    echo "--- System-sleep hooks ---"
+    while IFS= read -r path; do
+        path=$(printf '%s' "$path" | sed 's/^ *//; s/ *$//')
+        [ -z "$path" ] && continue
+        vs_dedup "$path" && continue
+        if [ ! -f "$path" ]; then
+            vs_check MISSING "$path"
+        elif [ ! -x "$path" ]; then
+            vs_check BROKEN "$path  (not executable)"
+        else
+            vs_check OK "$path"
+        fi
+    done < <(vs_sub "System-sleep hooks")
     echo
 
     # --- ExecStart dependencies ---
