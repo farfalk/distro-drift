@@ -3,14 +3,7 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/).
 This project follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
-
-### Fixed
-- The progress line is padded to the terminal's width instead of a fixed 72
-  columns. On a narrower window it wrapped, and `\r` then rewound only the
-  wrapped row, so every spinner frame stayed on screen as its own fragment
-  instead of collapsing into one updating line. A message longer than the
-  window is now truncated rather than left to wrap.
+## [1.5.0] - 2026-12-07
 
 ### Added
 - Section 6: a `System-sleep hooks` subsection lists the hooks under
@@ -21,6 +14,13 @@ This project follows [Semantic Versioning](https://semver.org/).
   `MISSING` when the file is gone and `BROKEN` when it lost its execute bit.
   `systemd-sleep` silently skips a non-executable hook and the suspend still
   succeeds, so nothing else would notice.
+
+### Fixed
+- The progress line is padded to the terminal's width instead of a fixed 72
+  columns. On a narrower window it wrapped, and `\r` then rewound only the
+  wrapped row, so every spinner frame stayed on screen as its own fragment
+  instead of collapsing into one updating line. A message longer than the
+  window is now truncated rather than left to wrap.
 
 ## [1.4.0] - 2026-11-20
 
