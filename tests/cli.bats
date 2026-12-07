@@ -279,6 +279,13 @@ setup_fake_snapshots() {
     fi
 }
 
+@test "the progress line is padded to the terminal width, not a literal" {
+    # A literal pad wraps on a narrower terminal; \r then rewinds only the
+    # wrapped row and every spinner frame stays on screen.
+    run grep -q -- '%-72s' "$DD"
+    [ "$status" -ne 0 ]
+}
+
 # ── --json tests ────────────────────────────────────────────────────────
 # JSON output is validated with python3 -m json.tool (no jq dependency).
 # Every test skips cleanly when python3 is absent.

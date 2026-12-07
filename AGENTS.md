@@ -93,6 +93,13 @@ only the spinner, so stdin and the exit status are untouched — do not "simplif
 it by backgrounding the command. Both are silent when fd 4 is not a tty, which
 is what keeps logs, CI and `--json` clean.
 
+The pad width is `PROGRESS_W`, read from the tty in `progress_init`, and the
+format is `%-*.*s` so a long message is truncated rather than left to wrap. Do
+not replace it with a literal column count: on a narrower window the line wraps,
+`\r` then rewinds only the wrapped row, and every spinner frame stays on screen
+as its own fragment. One column short of the width, so the last character never
+triggers the terminal's auto-wrap.
+
 Optional tools (`debsums`, `cruft-ng`, `apt-forktracer`) must be probed with
 `command -v` and skipped with a one-line "not installed" hint. Never make them
 hard dependencies.

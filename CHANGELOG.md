@@ -5,6 +5,13 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- The progress line is padded to the terminal's width instead of a fixed 72
+  columns. On a narrower window it wrapped, and `\r` then rewound only the
+  wrapped row, so every spinner frame stayed on screen as its own fragment
+  instead of collapsing into one updating line. A message longer than the
+  window is now truncated rather than left to wrap.
+
 ### Added
 - Section 6: a `System-sleep hooks` subsection lists the hooks under
   `/usr/lib/systemd/system-sleep` and `/etc/systemd/system-sleep` that no
