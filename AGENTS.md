@@ -27,6 +27,14 @@ read or write `/var/lib/distro-drift`.
 on the first one. This is deliberate and documented in the script header — every
 agent tries to "fix" it.
 
+**`set -o pipefail` must stay on.** The `unowned ... | sed 's/^/  /' || none`
+fallbacks throughout the report depend on it. `sed` always exits 0, so `|| none`
+only fires because pipefail carries `unowned`'s status — and `unowned` ends in a
+`grep -v` that returns 1 exactly when it selects nothing. Turn pipefail off and
+every one of those subsections silently prints nothing instead of `(none)`,
+which is invisible in a normal report. `tests/cli.bats` asserts the line is
+still there.
+
 **Output format is a long-lived data format.** Users diff today's report against
 one saved months ago. Changing a section heading, a `--- subsection ---` label,
 or the `%5sd  %s` line format silently breaks every historical comparison.

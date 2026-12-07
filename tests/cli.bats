@@ -279,6 +279,14 @@ setup_fake_snapshots() {
     fi
 }
 
+@test "pipefail stays on: the '|| none' fallbacks depend on it" {
+    # sed always exits 0, so "unowned ... | sed ... || none" only fires because
+    # pipefail carries unowned's status. Without it, those subsections print
+    # nothing instead of "(none)" — and nothing else in the report notices.
+    run grep -qx 'set -o pipefail' "$DD"
+    [ "$status" -eq 0 ]
+}
+
 @test "the progress line is padded to the terminal width, not a literal" {
     # A literal pad wraps on a narrower terminal; \r then rewinds only the
     # wrapped row and every spinner frame stays on screen.
