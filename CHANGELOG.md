@@ -3,7 +3,7 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/).
 This project follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.6.1] - 2026-12-12
 
 ### Fixed
 - Three `cmd | grep -q pat` sites now read from a here-string or process
