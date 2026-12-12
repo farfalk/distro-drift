@@ -3,7 +3,7 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/).
 This project follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.6.0] - 2026-12-12
 
 ### Added
 - Section 4 inventories `~/.local/bin` and `~/.local/sbin` per user, the per-user
