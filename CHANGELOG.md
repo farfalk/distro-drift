@@ -3,6 +3,16 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/).
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Section 4 inventories `~/.local/bin` and `~/.local/sbin` per user, the per-user
+  twin of `/usr/local`. A short `find` over two small directories, so it runs
+  under `--quick` too and does not touch the cruft-ng scan, which still skips
+  `/home`. Symlinked shims (uv, pipx, poetry) are excluded by `-type f`.
+  `--verify` picks the new lines up through the existing `%5sd  %s` custom-files
+  parse, so no parser change was needed.
+
 ## [1.5.0] - 2026-12-07
 
 ### Added

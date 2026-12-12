@@ -28,7 +28,7 @@
 set -o pipefail
 export LC_ALL=C
 
-VERSION="1.5.0"
+VERSION="1.6.0"
 SNAPDIR="${DISTRO_DRIFT_SNAPDIR:-/var/lib/distro-drift}"
 SECTIONS_ALL="1 2 3 4 5 6 7 8 9"
 SECTIONS="$SECTIONS_ALL"
@@ -667,6 +667,13 @@ show() {
     fi
 }
 show "/etc" /etc
+# Per-user twin of /usr/local: hand-installed scripts under ~/.local/bin and
+# ~/.local/sbin. Outside the QUICK guard on purpose — this is a find over two
+# small directories, not the big store scan, and --quick is what CI runs.
+for h in /home/*; do
+    [ -d "$h/.local/bin" ] || [ -d "$h/.local/sbin" ] || continue
+    show "/home/$(basename "$h")/.local/bin, sbin" "$h/.local/bin" "$h/.local/sbin"
+done
 if [ "$QUICK" = 0 ]; then
     show "/usr/bin and /usr/sbin  (scripts hiding among system binaries)" /usr/bin /usr/sbin /bin /sbin
     show "/usr/local" /usr/local
