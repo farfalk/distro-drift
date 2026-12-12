@@ -28,7 +28,7 @@
 set -o pipefail
 export LC_ALL=C
 
-VERSION="1.6.0"
+VERSION="1.6.1"
 SNAPDIR="${DISTRO_DRIFT_SNAPDIR:-/var/lib/distro-drift}"
 SECTIONS_ALL="1 2 3 4 5 6 7 8 9"
 SECTIONS="$SECTIONS_ALL"
@@ -280,7 +280,7 @@ if [ "$MODE" = snapshots ]; then
         printf ']}\n'
         exit 0
     fi
-    if [ -d "$SNAPDIR" ] && snapshot_list | grep -q .; then
+    if [ -d "$SNAPDIR" ] && grep -q . < <(snapshot_list); then
         printf '  %-6s %-22s %8s  %s\n' REF NAME SIZE AGE
         i=0
         while IFS= read -r f; do
@@ -800,11 +800,11 @@ sub "Xorg configuration"
 for x in /etc/X11/xorg.conf /etc/X11/xorg.conf.d/* /usr/share/X11/xorg.conf.d/*; do
     [ -f "$x" ] || continue
     # Check if this is a gpu-manager generated file
-    if echo "$x" | grep -qE '/usr/share/X11/xorg.conf.d/1[01]-nvidia-(prime|offload)\.conf$'; then
+    if grep -qE '/usr/share/X11/xorg.conf.d/1[01]-nvidia-(prime|offload)\.conf$' <<<"$x"; then
         st="generated (gpu-manager)"
     elif in_pkg "$x"; then
         o=$(dpkg -S "$x" 2>/dev/null | cut -d: -f1); st="package: $o"
-        dpkg --verify "$o" 2>/dev/null | grep -q "$x" && st="$st   ** MODIFIED **"
+        grep -q "$x" < <(dpkg --verify "$o" 2>/dev/null) && st="$st   ** MODIFIED **"
     else
         st="HAND-ADDED"
     fi

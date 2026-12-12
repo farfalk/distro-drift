@@ -3,6 +3,16 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/).
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- Three `cmd | grep -q pat` sites now read from a here-string or process
+  substitution instead of a pipe. Under `pipefail`, `grep -q` exits on the
+  first match and the upstream writer gets SIGPIPE (141), so the pipeline
+  could report "no match" even when it matched. SC2337, flagged by the newer
+  shellcheck the CI action downloads at runtime; local 0.9.0 predates the
+  check, which is why `make check` stayed green.
+
 ## [1.6.0] - 2026-12-12
 
 ### Added
